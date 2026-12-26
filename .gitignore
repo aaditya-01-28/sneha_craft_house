@@ -5,12 +5,15 @@ node_modules/
 
 # Next.js
 .next/
+.open-next/
+.wrangler/
 out/
 build/
 
 # Environment & Secrets
 .env
 .env.*
+.dev.vars
 !.env.example
 
 # Local SQLite database
