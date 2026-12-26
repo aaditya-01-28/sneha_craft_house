@@ -26,6 +26,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ["@prisma/client", ".prisma/client"],
   images: {
     unoptimized: true,
     remotePatterns: [

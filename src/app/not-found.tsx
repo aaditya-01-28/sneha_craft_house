@@ -2,6 +2,8 @@ import React from "react";
 import Link from "next/link";
 import { StoreShell } from "@/components/store-shell";
 
+export const dynamic = "force-dynamic";
+
 export default function NotFound() {
   return (
     <StoreShell>

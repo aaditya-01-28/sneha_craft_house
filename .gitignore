@@ -19,6 +19,7 @@ build/
 # Local SQLite database
 prisma/dev.db
 prisma/dev.db-journal
+prisma/d1/*.local.sql
 
 # Logs & OS
 npm-debug.log*

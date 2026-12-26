@@ -14,6 +14,13 @@
       "service": "sneha-craft-house"
     }
   ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "sneha-craft-house-db",
+      "database_id": "cd825faf-fdf1-4863-8c0c-29e4ba28dbf3"
+    }
+  ],
   "images": {
     "binding": "IMAGES"
   },

@@ -66,10 +66,19 @@ export async function POST(request: Request) {
     );
   }
 
-  const filename = `${crypto.randomUUID()}.${ext}`;
-  const uploadsDir = path.join(process.cwd(), "public", "uploads");
-  await mkdir(uploadsDir, { recursive: true });
-  await writeFile(path.join(uploadsDir, filename), bytes);
-
-  return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
+  try {
+    const filename = `${crypto.randomUUID()}.${ext}`;
+    const uploadsDir = path.join(process.cwd(), "public", "uploads");
+    await mkdir(uploadsDir, { recursive: true });
+    await writeFile(path.join(uploadsDir, filename), bytes);
+    return NextResponse.json({ url: `/uploads/${filename}` }, { status: 201 });
+  } catch {
+    return NextResponse.json(
+      {
+        error:
+          "Live file uploads require Cloudflare R2 or Cloudinary storage on Cloudflare Workers. Add product images to public/products/ or connect an R2 bucket.",
+      },
+      { status: 503 }
+    );
+  }
 }
