@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #faf6f0;
+    color: #2c2420;
+  }
+
+  body {
+    @apply bg-ivory text-espresso font-sans antialiased overflow-x-hidden;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-serif tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-terracotta;
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1440px] px-3 sm:px-5 lg:px-6;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-btn bg-espresso px-6 py-3 text-sm font-medium text-ivory transition-all duration-150 hover:bg-terracotta-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-btn border border-espresso/20 bg-ivory px-6 py-3 text-sm font-medium text-espresso transition-all duration-150 hover:border-espresso/50 hover:bg-cream active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px];
+  }
+
+  .btn-terracotta {
+    @apply inline-flex items-center justify-center gap-2 rounded-btn bg-terracotta px-6 py-3 text-sm font-medium text-ivory transition-all duration-150 hover:bg-terracotta-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 min-h-[44px];
+  }
+
+  .input-field {
+    @apply w-full rounded-btn border border-linen bg-white px-3.5 py-2.5 text-sm text-espresso placeholder:text-taupe/60 transition focus:border-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/20 min-h-[44px];
+  }
+
+  .card-surface {
+    @apply rounded-card border border-linen bg-cream/60;
+  }
+
+  .product-card {
+    @apply rounded-card border border-linen bg-white/80 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-hover;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes heroEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-enter {
+  animation: heroEnter 0.55s ease-out both;
+}

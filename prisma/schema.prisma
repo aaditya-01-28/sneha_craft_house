@@ -1,0 +1,266 @@
+// Prisma schema for Sneha's Craft House
+// Local dev uses SQLite for zero-config startup.
+// For production on Supabase/Neon, change provider to "postgresql" and set DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         String   @default("CUSTOMER") // ADMIN | CUSTOMER
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  inventoryLogs InventoryLog[]
+  auditLogs     AuditLog[]
+  orders        Order[]
+  cartItems     CartItem[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String    @default("")
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id                  String   @id @default(cuid())
+  title               String
+  slug                String   @unique
+  description         String
+  flowerType          String   @default("")
+  occasionTags        String   @default("[]") // JSON string array
+  careInstructions    String   @default("Handcrafted from velvet chenille stems. Dust gently with a soft dry brush and keep away from water or direct harsh flames. Stems can be gently reshaped by hand.")
+  dispatchDays        String   @default("2–4 business days")
+  basePricePaise      Int
+  compareAtPricePaise Int?
+  isFeatured          Boolean  @default(false)
+  isActive            Boolean  @default(true)
+  lowStockThreshold   Int      @default(3)
+  categoryId          String
+  category            Category @relation(fields: [categoryId], references: [id])
+  metaTitle           String?
+  metaDescription     String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  images     ProductImage[]
+  variants   ProductVariant[]
+  orderItems OrderItem[]
+
+  @@index([categoryId])
+  @@index([isActive, isFeatured])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  altText   String   @default("")
+  sortOrder Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+model ProductVariant {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku        String   @unique
+  label      String   // e.g., "Blush Pink / 5 Stems"
+  colorName  String   @default("")
+  colorHex   String   @default("#B86B4B")
+  wrapStyle  String   @default("")
+  pricePaise Int
+  stockQty   Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  orderItems    OrderItem[]
+  inventoryLogs InventoryLog[]
+  cartItems     CartItem[]
+
+  @@index([productId])
+}
+
+model Order {
+  id                        String    @id @default(cuid())
+  orderNumber               String    @unique
+  userId                    String?
+  user                      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customerName              String
+  customerPhone             String
+  customerEmail             String    @default("")
+  shippingAddress           String
+  landmark                  String    @default("")
+  city                      String
+  state                     String
+  pincode                   String
+  giftNote                  String    @default("")
+  paymentMethod             String    @default("COD") // COD | RAZORPAY
+  paymentStatus             String    @default("COD_PENDING") // PENDING | COD_PENDING | PAID | FAILED | REFUNDED
+  orderStatus               String    @default("NEW") // NEW | COD_CONFIRMED | PACKING | SHIPPED | DELIVERED | CANCELLED | RTO
+  subtotalPaise             Int
+  shippingPaise             Int
+  codFeePaise               Int       @default(0)
+  discountPaise             Int       @default(0)
+  totalPaise                Int
+  courierName               String    @default("")
+  trackingNumber            String    @default("")
+  trackingUrl               String    @default("")
+  adminNotes                String    @default("")
+  confirmationEmailStatus   String    @default("") // SENT | LOGGED_DEV | SKIPPED | FAILED
+  confirmationEmailSentAt   DateTime?
+  stockRestored             Boolean   @default(false)
+  idempotencyKey            String?   @unique
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  items         OrderItem[]
+  paymentEvents PaymentEvent[]
+
+  @@index([userId])
+  @@index([orderStatus])
+  @@index([customerPhone])
+  @@index([createdAt])
+}
+
+model CartItem {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int            @default(1)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@unique([userId, variantId])
+  @@index([userId])
+}
+
+model OrderItem {
+  id              String         @id @default(cuid())
+  orderId         String
+  order           Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId       String
+  product         Product        @relation(fields: [productId], references: [id])
+  variantId       String
+  variant         ProductVariant @relation(fields: [variantId], references: [id])
+  titleSnapshot   String
+  variantSnapshot String
+  unitPricePaise  Int
+  quantity        Int
+  lineTotalPaise  Int
+
+  @@index([orderId])
+}
+
+model PaymentEvent {
+  id                String   @id @default(cuid())
+  orderId           String
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider          String   // RAZORPAY | COD
+  externalOrderId   String   @default("")
+  externalPaymentId String   @default("")
+  eventType         String
+  signatureVerified Boolean  @default(false)
+  payloadHash       String   @unique
+  createdAt         DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model InventoryLog {
+  id          String         @id @default(cuid())
+  variantId   String
+  variant     ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  delta       Int
+  reason      String         // SALE | RESTOCK | ADJUSTMENT | CANCEL_RESTORE | RTO_RESTORE
+  note        String         @default("")
+  adminUserId String?
+  adminUser   User?          @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+
+  @@index([variantId])
+  @@index([createdAt])
+}
+
+model SupportTicket {
+  id           String   @id @default(cuid())
+  ticketNumber String   @unique
+  name         String
+  email        String   @default("")
+  phone        String
+  topic        String   @default("GENERAL") // ORDER_HELP | CUSTOM_BOUQUET | BULK_EVENT | DAMAGED_ITEM | GENERAL
+  orderNumber  String   @default("")
+  subject      String
+  message      String
+  status       String   @default("OPEN") // OPEN | IN_PROGRESS | RESOLVED | CLOSED
+  priority     String   @default("NORMAL") // LOW | NORMAL | HIGH
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  messages TicketMessage[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model TicketMessage {
+  id             String        @id @default(cuid())
+  ticketId       String
+  ticket         SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  senderType     String        // CUSTOMER | ADMIN
+  body           String
+  isInternalNote Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+
+  @@index([ticketId])
+}
+
+model StoreSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  adminUserId String?
+  adminUser   User?    @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  action      String
+  entityType  String
+  entityId    String
+  summary     String
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model RateLimitBucket {
+  key         String   @id
+  count       Int      @default(1)
+  windowStart DateTime @default(now())
+}
