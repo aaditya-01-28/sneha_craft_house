@@ -11,11 +11,11 @@ import { ProductVisual } from "@/components/product-art";
 export const dynamic = "force-dynamic";
 
 const CATEGORY_ART: Record<string, string> = {
-  bouquets: "placeholder:bouquet",
+  bouquets: "/products/trio-pastel-bouquets.jpg",
   "flower-pots": "placeholder:pot",
-  "flower-stems": "placeholder:stem",
-  "flower-lamps": "placeholder:lamp",
-  "home-decor": "placeholder:decor",
+  "flower-stems": "/products/crimson-red-lily-bouquet.jpg",
+  "flower-lamps": "/products/glowing-led-bouquet-night.jpg",
+  "home-decor": "/products/rainbow-mixed-bouquet.jpg",
   kitchen: "placeholder:kitchen",
 };
 
@@ -100,10 +100,16 @@ export default async function HomePage() {
           <div className="lg:col-span-6">
             <div className="grid grid-cols-2 gap-4">
               <div className="aspect-[4/5] overflow-hidden rounded-card border border-linen bg-cream shadow-soft">
-                <ProductVisual url="placeholder:bouquet" alt="Handcrafted blush tulip bouquet" />
+                <ProductVisual
+                  url="/products/trio-pastel-bouquets.jpg"
+                  alt="Handcrafted pastel pipe cleaner flower bouquets in sky blue, blush pink, and lavender"
+                />
               </div>
-              <div className="mt-8 aspect-[4/5] overflow-hidden rounded-card border border-linen bg-cream shadow-soft">
-                <ProductVisual url="placeholder:lamp" alt="Glowing handcrafted tulip flower lamp" />
+              <div className="mt-6 aspect-[4/5] overflow-hidden rounded-card border border-linen bg-cream shadow-soft">
+                <ProductVisual
+                  url="/products/royal-crimson-gold-bouquet.jpg"
+                  alt="Royal crimson and gold handcrafted tulip and lily bouquet in dark wrap"
+                />
               </div>
             </div>
           </div>
@@ -250,6 +256,68 @@ export default async function HomePage() {
                 available across serviceable Indian pincodes.
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Real Craft Gallery Strip */}
+      <section className="border-t border-linen bg-cream/50 py-14 lg:py-16">
+        <div className="container-page">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="text-3xl font-medium text-espresso sm:text-4xl">
+                Fresh from our studio
+              </h2>
+              <p className="mt-1.5 text-sm text-taupe sm:text-base">
+                Real daylight shots and warm LED night glow from recent handmade orders.
+              </p>
+            </div>
+            <Link href="/shop?category=bouquets" className="btn-secondary">
+              Shop Bouquets
+            </Link>
+          </div>
+
+          <div className="mt-7 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <Link
+              href="/products/pastel-lily-daisy-bouquet"
+              className="group aspect-[4/5] overflow-hidden rounded-card border border-linen bg-white"
+            >
+              <ProductVisual
+                url="/products/blush-pink-lily-bouquet.jpg"
+                alt="Blush pink lily and gerbera pipe cleaner bouquet"
+                className="transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </Link>
+            <Link
+              href="/products/pastel-lily-daisy-bouquet"
+              className="group aspect-[4/5] overflow-hidden rounded-card border border-linen bg-white"
+            >
+              <ProductVisual
+                url="/products/lavender-lily-daisy-bouquet.jpg"
+                alt="Lavender lily and daisy pipe cleaner bouquet"
+                className="transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </Link>
+            <Link
+              href="/products/pastel-lily-daisy-bouquet"
+              className="group aspect-[4/5] overflow-hidden rounded-card border border-linen bg-white"
+            >
+              <ProductVisual
+                url="/products/sky-blue-lily-bouquet.jpg"
+                alt="Sky blue lily and daisy pipe cleaner bouquet"
+                className="transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </Link>
+            <Link
+              href="/products/glowing-led-bouquet-lamp"
+              className="group aspect-[4/5] overflow-hidden rounded-card border border-linen bg-espresso"
+            >
+              <ProductVisual
+                url="/products/glowing-led-bouquet-night.jpg"
+                alt="Glowing LED fairy light pipe cleaner tulip and lily bouquet at night"
+                className="transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </Link>
           </div>
         </div>
       </section>

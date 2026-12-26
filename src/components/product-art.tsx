@@ -18,7 +18,7 @@ export function ProductVisual({ url, alt, className }: ProductVisualProps) {
       <img
         src={url}
         alt={alt}
-        className={cn("h-full w-full object-cover", className)}
+        className={cn("h-full w-full object-cover object-[50%_55%]", className)}
         loading="lazy"
       />
     );
