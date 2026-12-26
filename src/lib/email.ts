@@ -147,3 +147,84 @@ export async function sendOrderConfirmationEmail(
     return "FAILED";
   }
 }
+
+export interface PasswordResetEmailInput {
+  toEmail: string;
+  customerName: string;
+  resetUrl: string;
+  expiresMinutes: number;
+}
+
+export function buildPasswordResetHtml(input: PasswordResetEmailInput): string {
+  const safeName = escapeHtml(input.customerName);
+  const safeUrl = escapeHtml(input.resetUrl);
+  return `
+  <!doctype html>
+  <html>
+    <body style="margin:0;padding:24px;background:#FAF6F0;font-family:Arial,sans-serif;color:#2C2420;">
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #E4DBD0;border-radius:12px;overflow:hidden;">
+        <tr>
+          <td style="background:#2C2420;padding:20px 24px;color:#FAF6F0;">
+            <h1 style="margin:0;font-family:Georgia,serif;font-size:21px;font-weight:500;">Sneha's Craft House</h1>
+            <p style="margin:4px 0 0;font-size:12px;color:#E4DBD0;">Password Reset Request</p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:24px;">
+            <p style="margin:0 0 10px;font-size:15px;">Hi ${safeName},</p>
+            <p style="margin:0 0 18px;font-size:14px;line-height:1.5;color:#6B5F58;">
+              We received a request to reset your password. Click the button below to choose a new password. This link expires in <strong>${input.expiresMinutes} minutes</strong>.
+            </p>
+            <p style="margin:0 0 20px;">
+              <a href="${safeUrl}" style="display:inline-block;background:#2C2420;color:#FAF6F0;text-decoration:none;padding:12px 22px;border-radius:8px;font-size:14px;font-weight:bold;">Reset Password</a>
+            </p>
+            <p style="margin:0;font-size:12px;line-height:1.5;color:#6B5F58;">
+              If you didn't request this, you can safely ignore this email — your password won't change.
+            </p>
+          </td>
+        </tr>
+      </table>
+    </body>
+  </html>`;
+}
+
+export async function sendPasswordResetEmail(
+  input: PasswordResetEmailInput
+): Promise<"SENT" | "LOGGED_DEV" | "FAILED"> {
+  const html = buildPasswordResetHtml(input);
+  const subject = "Reset your password — Sneha's Craft House";
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.EMAIL_FROM || "orders@snehascrafthouse.in";
+
+  if (!apiKey) {
+    console.info(
+      `[PASSWORD RESET DEV PREVIEW] To: ${input.toEmail} | Reset URL: ${input.resetUrl} (expires in ${input.expiresMinutes}m)`
+    );
+    return "LOGGED_DEV";
+  }
+
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from,
+        to: [input.toEmail],
+        subject,
+        html,
+      }),
+    });
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.error("Resend password reset email error:", res.status, errText);
+      return "FAILED";
+    }
+    return "SENT";
+  } catch (err) {
+    console.error("Password reset email failed:", err);
+    return "FAILED";
+  }
+}

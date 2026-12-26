@@ -5,7 +5,7 @@ import { calculateOrderTotals, DEFAULT_SETTINGS } from "../src/lib/settings";
 import { verifyRazorpayWebhookSignature } from "../src/lib/payments";
 import { phoneSchema, pincodeSchema, checkoutSchema } from "../src/lib/validation";
 import { formatINR, safeExternalUrl, slugify } from "../src/lib/utils";
-import { buildOrderConfirmationHtml } from "../src/lib/email";
+import { buildOrderConfirmationHtml, buildPasswordResetHtml } from "../src/lib/email";
 
 test("calculateOrderTotals charges flat shipping below free-shipping threshold", () => {
   const totals = calculateOrderTotals(50000, "COD", DEFAULT_SETTINGS);
@@ -102,4 +102,16 @@ test("buildOrderConfirmationHtml escapes HTML and includes order details", () =>
   assert.ok(html.includes("SCH-2026-TEST1"));
   assert.ok(html.includes("Blush Tulip Bouquet"));
   assert.ok(!html.includes("<script>"));
+});
+
+test("buildPasswordResetHtml escapes HTML and embeds reset link", () => {
+  const html = buildPasswordResetHtml({
+    toEmail: "buyer@example.com",
+    customerName: "<img src=x onerror=alert(1)>Priya",
+    resetUrl: "https://sneha-craft-house.workers.dev/reset-password?token=abc123",
+    expiresMinutes: 30,
+  });
+  assert.ok(html.includes("reset-password?token=abc123"));
+  assert.ok(html.includes("30 minutes"));
+  assert.ok(!html.includes("<img src=x"));
 });

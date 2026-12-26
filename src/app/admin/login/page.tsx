@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock } from "lucide-react";
+import { PasswordInput } from "@/components/password-input";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -77,17 +78,23 @@ export default function AdminLoginPage() {
           </div>
 
           <div>
-            <label htmlFor="admin-password" className="mb-1.5 block text-xs font-medium text-espresso">
-              Password
-            </label>
-            <input
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label htmlFor="admin-password" className="block text-xs font-medium text-espresso">
+                Password
+              </label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-terracotta hover:text-terracotta-dark hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
+            <PasswordInput
               id="admin-password"
-              type="password"
               required
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="input-field"
               placeholder="••••••••"
             />
           </div>

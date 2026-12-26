@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock, UserPlus } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
+import { PasswordInput } from "@/components/password-input";
 
 export default function CustomerLoginPage() {
   const router = useRouter();
@@ -155,18 +156,26 @@ export default function CustomerLoginPage() {
           </div>
 
           <div>
-            <label htmlFor="c-password" className="mb-1 block text-xs font-medium text-espresso">
-              Password
-            </label>
-            <input
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label htmlFor="c-password" className="block text-xs font-medium text-espresso">
+                Password
+              </label>
+              {mode === "login" ? (
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-medium text-terracotta hover:text-terracotta-dark hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              ) : null}
+            </div>
+            <PasswordInput
               id="c-password"
-              type="password"
               required
               minLength={6}
               autoComplete={mode === "login" ? "current-password" : "new-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="input-field"
               placeholder="At least 6 characters"
             />
           </div>
