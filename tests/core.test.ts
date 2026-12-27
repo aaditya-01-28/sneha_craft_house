@@ -4,7 +4,13 @@ import crypto from "node:crypto";
 import { calculateOrderTotals, DEFAULT_SETTINGS } from "../src/lib/settings";
 import { verifyRazorpayWebhookSignature } from "../src/lib/payments";
 import { phoneSchema, pincodeSchema, checkoutSchema } from "../src/lib/validation";
-import { formatINR, safeExternalUrl, slugify } from "../src/lib/utils";
+import {
+  buildWhatsAppUrl,
+  formatINR,
+  formatWhatsAppDisplay,
+  safeExternalUrl,
+  slugify,
+} from "../src/lib/utils";
 import { buildOrderConfirmationHtml, buildPasswordResetHtml } from "../src/lib/email";
 
 test("calculateOrderTotals charges flat shipping below free-shipping threshold", () => {
@@ -114,4 +120,14 @@ test("buildPasswordResetHtml escapes HTML and embeds reset link", () => {
   assert.ok(html.includes("reset-password?token=abc123"));
   assert.ok(html.includes("30 minutes"));
   assert.ok(!html.includes("<img src=x"));
+});
+
+test("buildWhatsAppUrl and formatWhatsAppDisplay format Indian numbers cleanly", () => {
+  assert.equal(formatWhatsAppDisplay("919241772268"), "+91 92417 72268");
+  assert.equal(formatWhatsAppDisplay("9241772268"), "+91 92417 72268");
+  assert.equal(
+    buildWhatsAppUrl("+91 92417 72268", "Hi! Order query"),
+    "https://wa.me/919241772268?text=Hi!%20Order%20query"
+  );
+  assert.equal(buildWhatsAppUrl("", "test"), "");
 });

@@ -60,6 +60,25 @@ export function safeExternalUrl(url: string): string {
   }
 }
 
+export function buildWhatsAppUrl(rawNumber: string, message?: string): string {
+  const digits = rawNumber.replace(/\D/g, "");
+  if (!digits) return "";
+  const base = `https://wa.me/${digits}`;
+  if (!message) return base;
+  return `${base}?text=${encodeURIComponent(message)}`;
+}
+
+export function formatWhatsAppDisplay(rawNumber: string): string {
+  const digits = rawNumber.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  return rawNumber;
+}
+
 export const ORDER_STATUS_LABELS: Record<string, string> = {
   NEW: "Order Placed",
   COD_CONFIRMED: "COD Confirmed",

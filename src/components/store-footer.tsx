@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Mail, MessageCircle, Instagram } from "lucide-react";
 import { StoreSettings } from "@/lib/settings";
-import { safeExternalUrl } from "@/lib/utils";
+import { buildWhatsAppUrl, formatWhatsAppDisplay, safeExternalUrl } from "@/lib/utils";
 
 interface StoreFooterProps {
   settings: StoreSettings;
@@ -12,8 +12,13 @@ export function StoreFooter({ settings }: StoreFooterProps) {
   const igUrl = safeExternalUrl(settings.instagramUrl);
   const pinUrl = safeExternalUrl(settings.pinterestUrl);
   const ytUrl = safeExternalUrl(settings.youtubeUrl);
-  const waDigits = settings.whatsappNumber.replace(/\D/g, "");
-  const waUrl = waDigits ? `https://wa.me/${waDigits}` : "";
+  const waUrl = buildWhatsAppUrl(
+    settings.whatsappNumber,
+    `Hi ${settings.businessName}! I have a query about an order or product.`
+  );
+  const waDisplay = settings.whatsappNumber
+    ? formatWhatsAppDisplay(settings.whatsappNumber)
+    : "";
 
   return (
     <footer className="mt-auto border-t border-linen bg-cream">
@@ -66,6 +71,19 @@ export function StoreFooter({ settings }: StoreFooterProps) {
               </a>
             ) : null}
           </div>
+          {waUrl && waDisplay ? (
+            <p className="text-xs text-taupe">
+              WhatsApp:{" "}
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-espresso hover:text-[#1F6E43] hover:underline"
+              >
+                {waDisplay}
+              </a>
+            </p>
+          ) : null}
         </div>
 
         <div>

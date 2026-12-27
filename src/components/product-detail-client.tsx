@@ -2,10 +2,10 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, Minus, Plus, ShoppingBag, Truck, ShieldCheck } from "lucide-react";
+import { Check, Minus, Plus, ShoppingBag, Truck, ShieldCheck, MessageCircle } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
 import { ProductVisual } from "@/components/product-art";
-import { cn, formatINR } from "@/lib/utils";
+import { buildWhatsAppUrl, cn, formatINR } from "@/lib/utils";
 
 interface VariantOption {
   id: string;
@@ -37,6 +37,7 @@ interface ProductDetailClientProps {
   deliveryTimeline: string;
   codFeePaise: number;
   freeShippingThresholdPaise: number;
+  whatsappNumber?: string;
 }
 
 export function ProductDetailClient({
@@ -44,6 +45,7 @@ export function ProductDetailClient({
   deliveryTimeline,
   codFeePaise,
   freeShippingThresholdPaise,
+  whatsappNumber = "",
 }: ProductDetailClientProps) {
   const router = useRouter();
   const { addItem } = useCart();
@@ -253,6 +255,21 @@ export function ProductDetailClient({
             Order with COD
           </button>
         </div>
+
+        {whatsappNumber ? (
+          <a
+            href={buildWhatsAppUrl(
+              whatsappNumber,
+              `Hi Sneha's Craft House! I'd like to order / ask about:\n• ${product.title}${selectedVariant ? ` (${selectedVariant.label})` : ""}\n• Qty: ${qty}\n• Price: ${formatINR((selectedVariant?.pricePaise ?? 0) * qty)}`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-btn border border-[#1F6E43]/30 bg-[#EBF5EF] px-5 py-2.5 text-sm font-medium text-[#175533] transition hover:border-[#1F6E43] hover:bg-[#DDEFE4]"
+          >
+            <MessageCircle className="h-4 w-4" />
+            Order or Ask on WhatsApp
+          </a>
+        ) : null}
 
         {/* Pincode Delivery Checker */}
         <div className="card-surface p-4">

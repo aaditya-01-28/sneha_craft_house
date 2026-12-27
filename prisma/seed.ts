@@ -28,7 +28,7 @@ async function main() {
       "PAN India Delivery • Cash on Delivery Available • Free Shipping Above ₹999",
     ],
     ["instagramUrl", ""],
-    ["whatsappNumber", ""],
+    ["whatsappNumber", "919241772268"],
     ["supportEmail", "hello@snehascrafthouse.in"],
     ["pinterestUrl", ""],
     ["youtubeUrl", ""],

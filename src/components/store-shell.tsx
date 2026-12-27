@@ -3,6 +3,7 @@ import { getStoreSettings } from "@/lib/settings";
 import { StoreHeader } from "@/components/store-header";
 import { StoreFooter } from "@/components/store-footer";
 import { CartDrawer } from "@/components/cart-drawer";
+import { WhatsAppFloat } from "@/components/whatsapp-float";
 
 export async function StoreShell({ children }: { children: React.ReactNode }) {
   const settings = await getStoreSettings();
@@ -18,6 +19,10 @@ export async function StoreShell({ children }: { children: React.ReactNode }) {
       </main>
       <StoreFooter settings={settings} />
       <CartDrawer freeShippingThresholdPaise={settings.freeShippingThresholdPaise} />
+      <WhatsAppFloat
+        whatsappNumber={settings.whatsappNumber}
+        businessName={settings.businessName}
+      />
     </div>
   );
 }

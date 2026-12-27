@@ -5,7 +5,7 @@
 INSERT OR IGNORE INTO "StoreSetting" ("key", "value", "updatedAt") VALUES ('businessName', 'Sneha''s Craft House', '2026-12-26T12:52:31.596Z');
 INSERT OR IGNORE INTO "StoreSetting" ("key", "value", "updatedAt") VALUES ('announcementBar', 'PAN India Delivery • Cash on Delivery Available • Free Shipping Above ₹999', '2026-12-26T12:52:31.596Z');
 INSERT OR IGNORE INTO "StoreSetting" ("key", "value", "updatedAt") VALUES ('instagramUrl', 'https://www.instagram.com/snehas.craft.house?hvrq=d21nbzRmdGN3Y3Y0', '2026-12-26T12:52:31.596Z');
-INSERT OR IGNORE INTO "StoreSetting" ("key", "value", "updatedAt") VALUES ('whatsappNumber', '', '2026-12-26T12:52:31.596Z');
+INSERT OR IGNORE INTO "StoreSetting" ("key", "value", "updatedAt") VALUES ('whatsappNumber', '919241772268', '2026-12-26T12:52:31.596Z');
 INSERT OR IGNORE INTO "StoreSetting" ("key", "value", "updatedAt") VALUES ('supportEmail', 'hello@snehascrafthouse.in', '2026-12-26T12:52:31.596Z');
 INSERT OR IGNORE INTO "StoreSetting" ("key", "value", "updatedAt") VALUES ('pinterestUrl', '', '2026-12-26T12:52:31.596Z');
 INSERT OR IGNORE INTO "StoreSetting" ("key", "value", "updatedAt") VALUES ('youtubeUrl', '', '2026-12-26T12:52:31.596Z');

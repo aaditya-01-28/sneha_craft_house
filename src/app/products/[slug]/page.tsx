@@ -90,6 +90,7 @@ export default async function ProductPage({
           deliveryTimeline={settings.deliveryTimeline}
           codFeePaise={settings.codFeePaise}
           freeShippingThresholdPaise={settings.freeShippingThresholdPaise}
+          whatsappNumber={settings.whatsappNumber}
         />
 
         {related.length > 0 ? (
