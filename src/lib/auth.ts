@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const SESSION_COOKIE_NAME = "sch_admin_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -14,11 +15,23 @@ export interface AdminSessionPayload {
   role: "ADMIN";
 }
 
+export function readRuntimeEnv(key: string): string | undefined {
+  const fromProcess = process.env[key];
+  if (fromProcess) return fromProcess;
+  try {
+    const ctx = getCloudflareContext();
+    const val = (ctx?.env as Record<string, unknown> | undefined)?.[key];
+    return typeof val === "string" && val.length > 0 ? val : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function getSessionSecret(): Uint8Array {
-  const secret = process.env.SESSION_SECRET;
+  const secret = readRuntimeEnv("SESSION_SECRET");
   if (!secret || secret.length < 16) {
     if (process.env.NODE_ENV === "production") {
-      throw new Error("SESSION_SECRET must be set to a strong secret in production.");
+      throw new Error("SESSION_SECRET_MISSING");
     }
     return new TextEncoder().encode("dev-only-snehas-craft-house-session-secret-key-2026");
   }

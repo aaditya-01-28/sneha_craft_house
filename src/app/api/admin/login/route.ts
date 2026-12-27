@@ -57,7 +57,26 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ ok: true, name: user.name, email: user.email });
   } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
     console.error("Admin login error:", err);
+    if (msg.includes("SESSION_SECRET_MISSING")) {
+      return NextResponse.json(
+        {
+          error:
+            "Unable to sign in right now. SESSION_SECRET is missing or shorter than 16 characters in Cloudflare Variables & Secrets.",
+        },
+        { status: 500 }
+      );
+    }
+    if (msg.includes("no such table") || msg.includes("P2021") || msg.includes("D1_ERROR")) {
+      return NextResponse.json(
+        {
+          error:
+            "Unable to sign in right now. Database tables are missing or out of sync on Cloudflare D1.",
+        },
+        { status: 500 }
+      );
+    }
     return NextResponse.json({ error: "Unable to sign in right now." }, { status: 500 });
   }
 }

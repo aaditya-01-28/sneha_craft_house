@@ -47,7 +47,14 @@ export async function POST(request: Request) {
       user: { id: user.id, name: user.name, email: user.email, phone: user.phone },
     });
   } catch (err) {
+    const msg = err instanceof Error ? err.message : "";
     console.error("Customer login error:", err);
+    if (msg.includes("SESSION_SECRET_MISSING")) {
+      return NextResponse.json(
+        { error: "Could not sign in right now. SESSION_SECRET is not configured." },
+        { status: 500 }
+      );
+    }
     return NextResponse.json({ error: "Could not sign in right now." }, { status: 500 });
   }
 }

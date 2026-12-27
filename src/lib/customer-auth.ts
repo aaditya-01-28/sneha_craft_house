@@ -2,6 +2,7 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
+import { readRuntimeEnv } from "@/lib/auth";
 
 export const CUSTOMER_COOKIE_NAME = "sch_customer_session";
 const CUSTOMER_TTL_SECONDS = 60 * 60 * 24 * 30; // 30 days
@@ -14,10 +15,10 @@ export interface CustomerSessionPayload {
 }
 
 function getSecret(): Uint8Array {
-  const secret = process.env.SESSION_SECRET;
+  const secret = readRuntimeEnv("SESSION_SECRET");
   if (!secret || secret.length < 16) {
     if (process.env.NODE_ENV === "production") {
-      throw new Error("SESSION_SECRET must be set to a strong secret in production.");
+      throw new Error("SESSION_SECRET_MISSING");
     }
     return new TextEncoder().encode("dev-only-snehas-craft-house-session-secret-key-2026");
   }
