@@ -278,3 +278,10 @@ model RateLimitBucket {
   count       Int      @default(1)
   windowStart DateTime @default(now())
 }
+
+model UploadedImage {
+  id         String   @id @default(cuid())
+  mimeType   String
+  dataBase64 String
+  createdAt  DateTime @default(now())
+}

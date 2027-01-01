@@ -145,12 +145,74 @@ export function AdminProductsClient({
     setModalOpen(true);
   }
 
+  async function compressImageIfNeeded(file: File): Promise<File> {
+    if (file.size <= 550 * 1024) return file;
+    return new Promise((resolve) => {
+      const img = new Image();
+      const objUrl = URL.createObjectURL(file);
+      img.onload = () => {
+        URL.revokeObjectURL(objUrl);
+        const maxDim = 1200;
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width >= height) {
+            height = Math.round((height * maxDim) / width);
+            width = maxDim;
+          } else {
+            width = Math.round((width * maxDim) / height);
+            height = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(file);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(file);
+              return;
+            }
+            if (blob.size <= 700 * 1024) {
+              resolve(new File([blob], "product.jpg", { type: "image/jpeg" }));
+              return;
+            }
+            canvas.toBlob(
+              (smaller) => {
+                resolve(
+                  smaller
+                    ? new File([smaller], "product.jpg", { type: "image/jpeg" })
+                    : file
+                );
+              },
+              "image/jpeg",
+              0.65
+            );
+          },
+          "image/jpeg",
+          0.8
+        );
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        resolve(file);
+      };
+      img.src = objUrl;
+    });
+  }
+
   async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
     setUploading(true);
     setError(null);
     try {
+      const file = await compressImageIfNeeded(rawFile);
       const formData = new FormData();
       formData.append("file", file);
       const res = await fetch("/api/admin/upload", { method: "POST", body: formData });
@@ -159,7 +221,7 @@ export function AdminProductsClient({
         setError(data.error || "Upload failed.");
         return;
       }
-      setImageUrls((prev) => [...prev, { url: data.url, altText: title || file.name }]);
+      setImageUrls((prev) => [...prev, { url: data.url, altText: title || rawFile.name }]);
     } catch {
       setError("Upload failed. Please try again.");
     } finally {

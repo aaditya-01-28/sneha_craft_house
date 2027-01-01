@@ -317,3 +317,11 @@ CREATE INDEX IF NOT EXISTS "PasswordResetToken_userId_idx" ON "PasswordResetToke
 
 -- CreateIndex
 CREATE INDEX IF NOT EXISTS "PasswordResetToken_expiresAt_idx" ON "PasswordResetToken"("expiresAt");
+
+-- CreateTable
+CREATE TABLE IF NOT EXISTS "UploadedImage" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "mimeType" TEXT NOT NULL,
+    "dataBase64" TEXT NOT NULL,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
