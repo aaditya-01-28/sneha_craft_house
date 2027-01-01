@@ -36,6 +36,41 @@ export async function PATCH(
 
   const { id } = await params;
   const body = await request.json().catch(() => null);
+
+  // Quick status actions: archive / unarchive
+  if (body && typeof body === "object" && "action" in body) {
+    const action = (body as { action?: string }).action;
+    if (action === "unarchive" || action === "archive") {
+      const existing = await prisma.product.findUnique({
+        where: { id },
+        select: { id: true, title: true },
+      });
+      if (!existing) {
+        return NextResponse.json({ error: "Product not found." }, { status: 404 });
+      }
+      const nextActive = action === "unarchive";
+      await prisma.$transaction([
+        prisma.product.update({
+          where: { id },
+          data: {
+            isActive: nextActive,
+            ...(nextActive ? {} : { isFeatured: false }),
+          },
+        }),
+        prisma.auditLog.create({
+          data: {
+            adminUserId: auth.session.sub,
+            action: nextActive ? "PRODUCT_UNARCHIVE" : "PRODUCT_ARCHIVE",
+            entityType: "Product",
+            entityId: id,
+            summary: `${nextActive ? "Unarchived" : "Archived"} product "${existing.title}"`,
+          },
+        }),
+      ]);
+      return NextResponse.json({ ok: true, isActive: nextActive });
+    }
+  }
+
   const parsed = productInputSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
@@ -158,16 +193,65 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const auth = await requireAdminApi();
   if (auth.error) return auth.error;
 
   const { id } = await params;
-  const existing = await prisma.product.findUnique({ where: { id }, select: { id: true, title: true } });
+  const permanent = new URL(request.url).searchParams.get("permanent") === "1";
+
+  const existing = await prisma.product.findUnique({
+    where: { id },
+    include: { images: { select: { url: true } } },
+  });
   if (!existing) {
     return NextResponse.json({ error: "Product not found." }, { status: 404 });
+  }
+
+  if (permanent) {
+    const orderRefCount = await prisma.orderItem.count({ where: { productId: id } });
+    if (orderRefCount > 0) {
+      return NextResponse.json(
+        {
+          error:
+            "This product is part of existing customer orders and cannot be permanently deleted. Archive it instead to hide it from the storefront.",
+        },
+        { status: 409 }
+      );
+    }
+
+    // Collect any D1 UploadedImage IDs used exclusively by this product
+    const mediaIds = existing.images
+      .map((img) => img.url)
+      .filter((url) => url.startsWith("/api/media/") && !url.startsWith("/api/media/products%2F"))
+      .map((url) => url.replace("/api/media/", ""));
+
+    await prisma.$transaction(async (tx) => {
+      await tx.product.delete({ where: { id } });
+      await tx.auditLog.create({
+        data: {
+          adminUserId: auth.session.sub,
+          action: "PRODUCT_DELETE",
+          entityType: "Product",
+          entityId: id,
+          summary: `Permanently deleted product "${existing.title}"`,
+        },
+      });
+    });
+
+    // Clean up orphaned D1 uploaded images
+    for (const mediaId of mediaIds) {
+      const stillUsed = await prisma.productImage.count({
+        where: { url: `/api/media/${mediaId}` },
+      });
+      if (stillUsed === 0) {
+        await prisma.uploadedImage.deleteMany({ where: { id: mediaId } }).catch(() => {});
+      }
+    }
+
+    return NextResponse.json({ ok: true, deleted: true });
   }
 
   // Soft-archive so historical order snapshots stay intact
@@ -184,5 +268,5 @@ export async function DELETE(
     }),
   ]);
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, archived: true });
 }

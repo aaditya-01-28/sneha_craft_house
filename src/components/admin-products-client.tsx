@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Pencil, Archive, Upload, X } from "lucide-react";
+import { Plus, Pencil, Archive, ArchiveRestore, Trash2, Upload, X } from "lucide-react";
 import { formatINR } from "@/lib/utils";
 import { ProductVisual } from "@/components/product-art";
 
@@ -67,6 +67,7 @@ export function AdminProductsClient({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pageError, setPageError] = useState<string | null>(null);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -269,7 +270,16 @@ export function AdminProductsClient({
       );
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Could not save product.");
+        const fieldMessages = data.fieldErrors
+          ? Object.values(data.fieldErrors as Record<string, string[]>)
+              .flat()
+              .filter(Boolean)
+          : [];
+        setError(
+          fieldMessages.length > 0
+            ? fieldMessages.join(" ")
+            : data.error || "Could not save product."
+        );
         return;
       }
       setModalOpen(false);
@@ -310,15 +320,58 @@ export function AdminProductsClient({
   }
 
   async function handleArchive(id: string) {
+    setPageError(null);
     if (!window.confirm("Archive this product from the storefront? Historical orders will remain intact.")) {
       return;
     }
     const res = await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) {
       setProducts((prev) =>
         prev.map((p) => (p.id === id ? { ...p, isActive: false, isFeatured: false } : p))
       );
       router.refresh();
+    } else {
+      setPageError(data.error || "Could not archive product.");
+    }
+  }
+
+  async function handleUnarchive(id: string) {
+    setPageError(null);
+    const res = await fetch(`/api/admin/products/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "unarchive" }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setProducts((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, isActive: true } : p))
+      );
+      router.refresh();
+    } else {
+      setPageError(data.error || "Could not unarchive product.");
+    }
+  }
+
+  async function handleDelete(id: string, titleToDelete: string) {
+    setPageError(null);
+    if (
+      !window.confirm(
+        `Permanently delete "${titleToDelete}"? This cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    const res = await fetch(`/api/admin/products/${id}?permanent=1`, {
+      method: "DELETE",
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setProducts((prev) => prev.filter((p) => p.id !== id));
+      router.refresh();
+    } else {
+      setPageError(data.error || "Could not delete product.");
     }
   }
 
@@ -336,6 +389,23 @@ export function AdminProductsClient({
           Add Product
         </button>
       </div>
+
+      {pageError ? (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-btn border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger"
+        >
+          <span>{pageError}</span>
+          <button
+            type="button"
+            onClick={() => setPageError(null)}
+            className="rounded p-0.5 hover:bg-danger/10"
+            aria-label="Dismiss error"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      ) : null}
 
       <div className="overflow-x-auto rounded-card border border-linen bg-white">
         <table className="w-full min-w-[700px] text-left text-sm">
@@ -396,6 +466,7 @@ export function AdminProductsClient({
                         onClick={() => openEdit(p)}
                         className="inline-flex h-9 w-9 items-center justify-center rounded-btn border border-linen text-espresso hover:bg-cream"
                         aria-label={`Edit ${p.title}`}
+                        title="Edit product"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>
@@ -403,12 +474,32 @@ export function AdminProductsClient({
                         <button
                           type="button"
                           onClick={() => handleArchive(p.id)}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-btn border border-linen text-taupe hover:border-danger/40 hover:text-danger"
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-btn border border-linen text-taupe hover:border-warning/50 hover:text-warning"
                           aria-label={`Archive ${p.title}`}
+                          title="Archive (hide from storefront)"
                         >
                           <Archive className="h-4 w-4" />
                         </button>
-                      ) : null}
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleUnarchive(p.id)}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-btn border border-sage/40 bg-sage-soft/60 text-sage-dark hover:bg-sage-soft"
+                          aria-label={`Unarchive ${p.title}`}
+                          title="Unarchive (restore to storefront)"
+                        >
+                          <ArchiveRestore className="h-4 w-4" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(p.id, p.title)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-btn border border-linen text-taupe hover:border-danger/50 hover:bg-danger/5 hover:text-danger"
+                        aria-label={`Delete ${p.title}`}
+                        title="Delete permanently"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
                     </div>
                   </td>
                 </tr>
