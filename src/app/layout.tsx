@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | Sneha's Craft House",
   },
   description:
-    "Everlasting handcrafted pipe cleaner bouquets, flower pots, stems, flower lamps, home decor & kitchen accents. Delivered PAN India with Cash on Delivery.",
+    "Everlasting handcrafted pipe cleaner bouquets, flower pots, stems, flower lamps, home decor & keychains. Delivered PAN India with Cash on Delivery.",
 };
 
 export default function RootLayout({

@@ -88,9 +88,9 @@ async function main() {
       sortOrder: 5,
     },
     {
-      name: "Kitchen",
-      slug: "kitchen",
-      description: "Handcrafted floral kitchen accents, fridge magnets, coasters & cute charms.",
+      name: "Keychains",
+      slug: "keychains",
+      description: "Handcrafted pipe cleaner flower keychains, bag charms & cute giftable minis.",
       imageUrl: null,
       sortOrder: 6,
     },
@@ -405,22 +405,22 @@ async function main() {
       ],
     },
     {
-      title: "Daisy Floral Magnet & Kitchen Charm Set",
-      slug: "daisy-floral-kitchen-magnet-set",
+      title: "Daisy & Tulip Flower Keychain Set",
+      slug: "daisy-tulip-flower-keychain-set",
       description:
-        "Set of 3 handcrafted daisy & tulip fridge magnets / kitchen accents made with soft chenille stems and strong backing magnets. Adds a cheerful handmade touch to your fridge or pantry board.",
+        "Set of 3 handcrafted daisy & tulip pipe cleaner keychains made with soft velvet chenille stems and sturdy metal keyring clasps. Cute for keys, tote bags, backpacks, and return gifts.",
       flowerType: "Daisy",
-      occasionTags: JSON.stringify(["Kitchen", "Housewarming", "Return Gift"]),
+      occasionTags: JSON.stringify(["Keychains", "Bag Charm", "Return Gift"]),
       basePricePaise: 29900,
       compareAtPricePaise: 39900,
       isFeatured: false,
-      categorySlug: "kitchen",
+      categorySlug: "keychains",
       images: [
-        { url: "placeholder:kitchen", altText: "Daisy Floral Kitchen Magnet Set" },
+        { url: "placeholder:keychain", altText: "Daisy and Tulip Flower Keychain Set" },
       ],
       variants: [
         {
-          sku: "SCH-KT-MAG-3",
+          sku: "SCH-KC-FLR-3",
           label: "Set of 3 Pastel Blooms",
           colorName: "Mixed Pastel",
           colorHex: "#C98A70",

@@ -94,7 +94,7 @@ export function StoreFooter({ settings }: StoreFooterProps) {
             <li><Link href="/shop?category=flower-stems" className="hover:text-espresso">Flower Stems</Link></li>
             <li><Link href="/shop?category=flower-lamps" className="hover:text-espresso">Flower Lamps</Link></li>
             <li><Link href="/shop?category=home-decor" className="hover:text-espresso">Home Decor</Link></li>
-            <li><Link href="/shop?category=kitchen" className="hover:text-espresso">Kitchen</Link></li>
+            <li><Link href="/shop?category=keychains" className="hover:text-espresso">Keychains</Link></li>
           </ul>
         </div>
 

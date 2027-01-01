@@ -73,7 +73,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-taupe sm:text-base">
             {currentCat?.description ||
-              "Browse bouquets, flower pots, single stems, glowing flower lamps, home decor, and kitchen accents."}
+              "Browse bouquets, flower pots, single stems, glowing flower lamps, home decor, and keychains."}
           </p>
 
           <form method="GET" action="/shop" className="mt-6 flex flex-col gap-3 sm:flex-row">

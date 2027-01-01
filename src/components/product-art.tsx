@@ -33,6 +33,7 @@ export function ProductVisual({ url, alt, className }: ProductVisualProps) {
     stem: "bg-[#F0E5DF]",
     lamp: "bg-[#EDE6DB]",
     decor: "bg-[#E9E4DC]",
+    keychain: "bg-[#F2EAE0]",
     kitchen: "bg-[#F2EAE0]",
   };
 
@@ -113,7 +114,7 @@ export function ProductVisual({ url, alt, className }: ProductVisualProps) {
           <circle cx="164" cy="160" r="14" fill="#B86B4B" stroke="#2C2420" strokeWidth="2" />
           <circle cx="120" cy="182" r="11" fill="#D9A894" stroke="#2C2420" strokeWidth="2" />
         </svg>
-      ) : kind === "kitchen" ? (
+      ) : kind === "keychain" || kind === "kitchen" ? (
         <svg viewBox="0 0 240 240" className="h-3/4 w-3/4" fill="none">
           <circle cx="80" cy="120" r="26" fill="#FAF6F0" stroke="#2C2420" strokeWidth="2.2" />
           <circle cx="80" cy="120" r="10" fill="#D49B4B" />

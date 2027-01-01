@@ -16,7 +16,7 @@ const CATEGORY_ART: Record<string, string> = {
   "flower-stems": "/products/crimson-red-lily-bouquet.jpg",
   "flower-lamps": "/products/glowing-led-bouquet-night.jpg",
   "home-decor": "/products/rainbow-mixed-bouquet.jpg",
-  kitchen: "placeholder:kitchen",
+  keychains: "placeholder:keychain",
 };
 
 const FAQS = [
@@ -73,7 +73,7 @@ export default async function HomePage() {
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-taupe sm:text-lg">
               Bouquets, flower pots, single stems, glowing flower lamps, home
-              decor, and kitchen accents that never wilt. Dispatched in{" "}
+              decor, and keychains that never wilt. Dispatched in{" "}
               {settings.dispatchTimeline} across India.
             </p>
             <div className="flex flex-col gap-3 pt-2 sm:flex-row">
